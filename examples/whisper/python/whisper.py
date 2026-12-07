@@ -14,6 +14,7 @@ CHUNK_LENGTH = 20
 N_SAMPLES = CHUNK_LENGTH * SAMPLE_RATE
 MAX_LENGTH = CHUNK_LENGTH * 100
 N_MELS = 80
+MAX_DECODE_STEPS = 224
 
 
 def ensure_sample_rate(waveform, original_sample_rate, desired_sample_rate=16000):
@@ -154,7 +155,8 @@ def run_decoder(decoder_model, out_encoder, vocab, task_code):
     tokens = tokens * int(max_tokens/4)
     next_token = 50258 # tokenizer.sot
 
-    while next_token != end_token:
+    # Count inference steps: the sliding token window does not grow with output.
+    for _ in range(MAX_DECODE_STEPS):
         out_decoder = _decode(decoder_model, tokens, out_encoder)
         next_token = out_decoder[0, -1].argmax()
         next_token_str = vocab[str(next_token)]
@@ -171,6 +173,8 @@ def run_decoder(decoder_model, out_encoder, vocab, task_code):
 
         tokens.pop(pop_id)
         tokens_str += next_token_str
+    else:
+        print(f"Warning: Whisper decoding reached {MAX_DECODE_STEPS} steps without an end token; returning partial transcription.")
 
     result = tokens_str.replace('\u0120', ' ').replace('<|endoftext|>', '').replace('\n', '')
     if task_code == 50260: # TASK_FOR_ZH
