@@ -27,7 +27,7 @@
 
 static char *labels[OBJ_CLASS_NUM];
 
-inline static int clamp(float val, int min, int max) { return val > min ? (val < max ? val : max) : min; }
+inline static float clamp(float val, int min, int max) { return val > min ? (val < max ? val : max) : min; }
 
 static char *readLine(FILE *fp, char *buffer, int *len)
 {
