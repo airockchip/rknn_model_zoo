@@ -230,6 +230,7 @@ static int read_image_stb(const char* path, image_buffer_t* image)
     }
     image->width = w;
     image->height = h;
+    image->size = size;
     if (c == 4) {
         image->format = IMAGE_FORMAT_RGBA8888;
     } else if (c == 1) {
